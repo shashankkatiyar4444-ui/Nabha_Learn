@@ -1,0 +1,26 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      MONGODB_URI: mongodb://mongo:27017/nabha_learn
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me}
+      TEACHER_INVITE_CODE: ${TEACHER_INVITE_CODE:-}
+    ports:
+      - "3000:3000"
+volumes:
+  mongo-data:
